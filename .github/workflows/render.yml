@@ -1,0 +1,29 @@
+name: Render Spanish Shorts
+on:
+  repository_dispatch:
+    types: [make-shorts]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg fonts-nanum
+          pip install edge-tts pillow requests
+      - name: Generate video
+        env:
+          SHORTS_TITLE: ${{ github.event.client_payload.title }}
+          SHORTS_WORD: ${{ github.event.client_payload.word }}
+          SHORTS_PHONETIC: ${{ github.event.client_payload.phonetic }}
+          SHORTS_MEANING: ${{ github.event.client_payload.meaning }}
+          SHORTS_EXAMPLE_ES: ${{ github.event.client_payload.example_es }}
+          SHORTS_EXAMPLE_KO: ${{ github.event.client_payload.example_ko }}
+        run: python make_shorts.py
+      - name: Send to Make.com Webhook
+        run: |
+          curl -X POST "${{ github.event.client_payload.webhook_url }}" \
+            -F "title=${{ github.event.client_payload.title }}" \
+            -F "row_number=${{ github.event.client_payload.row_number }}" \
+            -F "video=@output.mp4;type=video/mp4"
