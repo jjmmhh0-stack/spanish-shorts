@@ -5,14 +5,14 @@ import edge_tts
 def clean_str(val):
     return re.sub(r'[\r\n\t\x00-\x1f\x7f]', '', str(val)).strip()
 
-TITLE = clean_str(os.environ.get("SHORTS_TITLE", "라 궨따 (계산서) - 10초 스페인어 #Shorts #스페인어공부"))
-HOOK = clean_str(os.environ.get("SHORTS_HOOK", "스페인 식당에서 계산할 때 쓰는 이 말!"))
-WORD = clean_str(os.environ.get("SHORTS_WORD", "La cuenta"))
-PHONETIC = clean_str(os.environ.get("SHORTS_PHONETIC", "la kwen-ta | 라 궨따"))
-MEANING = clean_str(os.environ.get("SHORTS_MEANING", "계산서"))
-EXAMPLE_ES = clean_str(os.environ.get("SHORTS_EXAMPLE_ES", "La cuenta, por favor."))
-EXAMPLE_PRON = clean_str(os.environ.get("SHORTS_EXAMPLE_PRON", "라 궨따, 뽀르 파보르."))
-EXAMPLE_KO = clean_str(os.environ.get("SHORTS_EXAMPLE_KO", "계산서 좀 주세요."))
+TITLE = clean_str(os.environ.get("SHORTS_TITLE", "께 메 레코미엔다 (뭘 추천하시나요?) - 10초 스페인어 #Shorts #스페인어공부"))
+HOOK = clean_str(os.environ.get("SHORTS_HOOK", "스페인 식당에서 메뉴 추천받을 때 쓰는 말!"))
+WORD = clean_str(os.environ.get("SHORTS_WORD", "¿Qué me recomienda?"))
+PHONETIC = clean_str(os.environ.get("SHORTS_PHONETIC", "ke me re-ko-myen-da | 께 메 레코미엔다"))
+MEANING = clean_str(os.environ.get("SHORTS_MEANING", "뭘 추천하시나요?"))
+EXAMPLE_ES = clean_str(os.environ.get("SHORTS_EXAMPLE_ES", "¿Qué me recomienda de comer?"))
+EXAMPLE_PRON = clean_str(os.environ.get("SHORTS_EXAMPLE_PRON", "께 메 레코미엔다 데 꼬메르?"))
+EXAMPLE_KO = clean_str(os.environ.get("SHORTS_EXAMPLE_KO", "음식 중에 뭘 추천하시나요?"))
 
 VOICE_ES = "es-ES-AlvaroNeural"
 VOICE_KO = "ko-KR-SunHiNeural"
@@ -29,8 +29,8 @@ def get_duration(filename):
 def wrap_2lines(text, width=18):
     clean = " ".join(clean_str(text).split())
     wrapped = textwrap.wrap(clean, width=width, break_long_words=True)
-    l1 = wrapped[0] if len(wrapped) > 0 else ""
-    l2 = wrapped[1] if len(wrapped) > 1 else ""
+    l1 = wrapped if len(wrapped) > 0 else ""
+    l2 = wrapped if len(wrapped) > 1 else ""
     return l1, l2
 
 def write_line(filename, text):
@@ -83,7 +83,7 @@ async def main():
     vf = (
         f"drawtext=fontfile={font_ko}:textfile=h1.txt:fontcolor=white:fontsize=56:borderw=6:bordercolor=black:x=(w-text_w)/2:y=190,"
         f"drawtext=fontfile={font_ko}:textfile=h2.txt:fontcolor=white:fontsize=56:borderw=6:bordercolor=black:x=(w-text_w)/2:y=265,"
-        f"drawtext=fontfile={font_ko}:textfile=word.txt:fontcolor=#00E5FF:fontsize=88:borderw=8:bordercolor=black:x=(w-text_w)/2:y=390,"
+        f"drawtext=fontfile={font_ko}:textfile=word.txt:fontcolor=#00E5FF:fontsize=76:borderw=8:bordercolor=black:x=(w-text_w)/2:y=395,"
         f"drawtext=fontfile={font_ko}:textfile=apron.txt:fontcolor=#E0E0E0:fontsize=42:borderw=5:bordercolor=black:x=(w-text_w)/2:y=505,"
         f"drawtext=fontfile={font_ko}:textfile=kpron.txt:fontcolor=#E0E0E0:fontsize=44:borderw=5:bordercolor=black:x=(w-text_w)/2:y=560,"
         f"drawtext=fontfile={font_ko}:textfile=mean.txt:fontcolor=#FFD600:fontsize=62:borderw=7:bordercolor=black:x=(w-text_w)/2:y=640,"
