@@ -29,8 +29,12 @@ def get_duration(filename):
 def wrap_2lines(text, width=18):
     clean = " ".join(clean_str(text).split())
     wrapped = textwrap.wrap(clean, width=width, break_long_words=True)
-    l1 = wrapped if len(wrapped) > 0 else ""
-    l2 = wrapped if len(wrapped) > 1 else ""
+    l1, l2 = "", ""
+    for i, item in enumerate(wrapped):
+        if i == 0:
+            l1 = item
+        elif i == 1:
+            l2 = item
     return l1, l2
 
 def write_line(filename, text):
@@ -62,10 +66,13 @@ async def main():
     total_dur = get_duration("full_audio.mp3")
     font_ko = "/usr/share/fonts/truetype/nanum/NanumGothicBold.ttf"
 
+    alpha_pron, ko_pron = PHONETIC, ""
     if "|" in PHONETIC:
-        alpha_pron, ko_pron = [p.strip() for p in PHONETIC.split("|", 1)]
-    else:
-        alpha_pron, ko_pron = PHONETIC, ""
+        for idx_p, part in enumerate(PHONETIC.split("|", 1)):
+            if idx_p == 0:
+                alpha_pron = part.strip()
+            elif idx_p == 1:
+                ko_pron = part.strip()
 
     h1, h2 = wrap_2lines(HOOK, 15)
     es1, es2 = wrap_2lines(EXAMPLE_ES, 22)
