@@ -17,8 +17,10 @@ jobs:
           SHORTS_TITLE: ${{ github.event.client_payload.title }}
           SHORTS_WORD: ${{ github.event.client_payload.word }}
           SHORTS_PHONETIC: ${{ github.event.client_payload.phonetic }}
+          SHORTS_WORD_KO: ${{ github.event.client_payload.word_ko }}
           SHORTS_MEANING: ${{ github.event.client_payload.meaning }}
           SHORTS_EXAMPLE_ES: ${{ github.event.client_payload.example_es }}
+          SHORTS_EXAMPLE_PRON: ${{ github.event.client_payload.example_pron }}
           SHORTS_EXAMPLE_KO: ${{ github.event.client_payload.example_ko }}
         run: python make_shorts.py
       - name: Send to Make.com Webhook
