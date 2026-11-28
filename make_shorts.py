@@ -6,13 +6,14 @@ def clean_str(val):
     return re.sub(r'[\r\n\t\x00-\x1f\x7f]', '', str(val)).strip()
 
 TITLE = clean_str(os.environ.get("SHORTS_TITLE", "하루 10초 스페인어 #Shorts"))
-WORD = clean_str(os.environ.get("SHORTS_WORD", "Gracias"))
-PHONETIC = clean_str(os.environ.get("SHORTS_PHONETIC", "[ˈɡɾa.θjas]"))
-WORD_KO = clean_str(os.environ.get("SHORTS_WORD_KO", "그라시아스"))
-MEANING = clean_str(os.environ.get("SHORTS_MEANING", "감사합니다, 고마워요"))
-EXAMPLE_ES = clean_str(os.environ.get("SHORTS_EXAMPLE_ES", "Muchas gracias por tu ayuda hoy."))
-EXAMPLE_PRON = clean_str(os.environ.get("SHORTS_EXAMPLE_PRON", "무차스 그라시아스 뽀르 뚜 아유다 오이"))
-EXAMPLE_KO = clean_str(os.environ.get("SHORTS_EXAMPLE_KO", "오늘 도와줘서 정말 고마워요."))
+HOOK = clean_str(os.environ.get("SHORTS_HOOK", "스페인 식당에서 물 달라고 할 때, 뭐라고 할까요?"))
+WORD = clean_str(os.environ.get("SHORTS_WORD", "Agua, por favor"))
+PHONETIC = clean_str(os.environ.get("SHORTS_PHONETIC", "[ˈa.ɣwa poɾ faˈβoɾ]"))
+WORD_KO = clean_str(os.environ.get("SHORTS_WORD_KO", "아과, 뽀르 파보르"))
+MEANING = clean_str(os.environ.get("SHORTS_MEANING", "물 좀 주세요"))
+EXAMPLE_ES = clean_str(os.environ.get("SHORTS_EXAMPLE_ES", "Un vaso de agua, por favor."))
+EXAMPLE_PRON = clean_str(os.environ.get("SHORTS_EXAMPLE_PRON", "운 바소 데 아과, 뽀르 파보르"))
+EXAMPLE_KO = clean_str(os.environ.get("SHORTS_EXAMPLE_KO", "물 한 잔만 주세요."))
 
 VOICE_ES = "es-ES-ElviraNeural"
 VOICE_KO = "ko-KR-SunHiNeural"
@@ -47,6 +48,7 @@ def prepare_bg(out_path="final_bg.jpg"):
 
 async def main():
     prepare_bg("final_bg.jpg")
+    await generate_tts(HOOK, VOICE_KO, "h_raw.mp3", "h.mp3", rate="+14%", end_pad=0.25)
     await generate_tts(WORD, VOICE_ES, "w1_raw.mp3", "w1.mp3", rate="-5%", end_pad=0.25)
     await generate_tts(WORD, VOICE_ES, "w2_raw.mp3", "w2.mp3", rate="+0%", end_pad=0.20)
     await generate_tts(MEANING, VOICE_KO, "m_raw.mp3", "m.mp3", rate="+12%", end_pad=0.25)
@@ -55,34 +57,38 @@ async def main():
     await generate_tts(EXAMPLE_ES, VOICE_ES, "e2_raw.mp3", "e2.mp3", rate="+5%", end_pad=0.35)
 
     with open("concat.txt", "w") as f:
-        f.write("file 'w1.mp3'\nfile 'w2.mp3'\nfile 'm.mp3'\nfile 'e1.mp3'\nfile 'ek.mp3'\nfile 'e2.mp3'\n")
+        f.write("file 'h.mp3'\nfile 'w1.mp3'\nfile 'w2.mp3'\nfile 'm.mp3'\nfile 'e1.mp3'\nfile 'ek.mp3'\nfile 'e2.mp3'\n")
     subprocess.run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", "concat.txt", "-c", "copy", "raw_audio.mp3"], check=True)
     subprocess.run(["ffmpeg", "-y", "-i", "raw_audio.mp3", "-filter:a", "loudnorm=I=-15:TP=-1.5:LRA=11", "full_audio.mp3"], check=True)
 
     total_dur = get_duration("full_audio.mp3")
     font_ko = "/usr/share/fonts/truetype/nanum/NanumGothicBold.ttf"
 
+    h1, h2 = wrap_2lines(HOOK, 16)
     es1, es2 = wrap_2lines(EXAMPLE_ES, 22)
     pr1, pr2 = wrap_2lines(EXAMPLE_PRON, 18)
     ko1, ko2 = wrap_2lines(EXAMPLE_KO, 16)
 
     for fn, txt in [
+        ("h1.txt", h1), ("h2.txt", h2),
         ("word.txt", WORD), ("phon.txt", PHONETIC), ("wko.txt", WORD_KO), ("mean.txt", MEANING),
         ("es1.txt", es1), ("es2.txt", es2), ("pr1.txt", pr1), ("pr2.txt", pr2), ("ko1.txt", ko1), ("ko2.txt", ko2)
     ]:
         write_line(fn, txt)
 
     vf = (
-        f"drawtext=fontfile={font_ko}:textfile=word.txt:fontcolor=#FFD600:fontsize=84:borderw=8:bordercolor=black:x=(w-text_w)/2:y=290,"
-        f"drawtext=fontfile={font_ko}:textfile=phon.txt:fontcolor=#B0BEC5:fontsize=46:borderw=5:bordercolor=black:x=(w-text_w)/2:y=395,"
-        f"drawtext=fontfile={font_ko}:textfile=wko.txt:fontcolor=#FFE082:fontsize=54:borderw=6:bordercolor=black:x=(w-text_w)/2:y=465,"
-        f"drawtext=fontfile={font_ko}:textfile=mean.txt:fontcolor=white:fontsize=60:borderw=7:bordercolor=black:x=(w-text_w)/2:y=565,"
-        f"drawtext=fontfile={font_ko}:textfile=es1.txt:fontcolor=#80D8FF:fontsize=52:borderw=6:bordercolor=black:x=(w-text_w)/2:y=760,"
-        f"drawtext=fontfile={font_ko}:textfile=es2.txt:fontcolor=#80D8FF:fontsize=52:borderw=6:bordercolor=black:x=(w-text_w)/2:y=830,"
-        f"drawtext=fontfile={font_ko}:textfile=pr1.txt:fontcolor=#CFD8DC:fontsize=44:borderw=5:bordercolor=black:x=(w-text_w)/2:y=925,"
-        f"drawtext=fontfile={font_ko}:textfile=pr2.txt:fontcolor=#CFD8DC:fontsize=44:borderw=5:bordercolor=black:x=(w-text_w)/2:y=985,"
-        f"drawtext=fontfile={font_ko}:textfile=ko1.txt:fontcolor=#00E676:fontsize=50:borderw=6:bordercolor=black:x=(w-text_w)/2:y=1085,"
-        f"drawtext=fontfile={font_ko}:textfile=ko2.txt:fontcolor=#00E676:fontsize=50:borderw=6:bordercolor=black:x=(w-text_w)/2:y=1155"
+        f"drawtext=fontfile={font_ko}:textfile=h1.txt:fontcolor=#FF80AB:fontsize=54:borderw=6:bordercolor=black:x=(w-text_w)/2:y=180,"
+        f"drawtext=fontfile={font_ko}:textfile=h2.txt:fontcolor=#FF80AB:fontsize=54:borderw=6:bordercolor=black:x=(w-text_w)/2:y=250,"
+        f"drawtext=fontfile={font_ko}:textfile=word.txt:fontcolor=#FFD600:fontsize=82:borderw=8:bordercolor=black:x=(w-text_w)/2:y=375,"
+        f"drawtext=fontfile={font_ko}:textfile=phon.txt:fontcolor=#B0BEC5:fontsize=44:borderw=5:bordercolor=black:x=(w-text_w)/2:y=480,"
+        f"drawtext=fontfile={font_ko}:textfile=wko.txt:fontcolor=#FFE082:fontsize=52:borderw=6:bordercolor=black:x=(w-text_w)/2:y=545,"
+        f"drawtext=fontfile={font_ko}:textfile=mean.txt:fontcolor=white:fontsize=58:borderw=7:bordercolor=black:x=(w-text_w)/2:y=635,"
+        f"drawtext=fontfile={font_ko}:textfile=es1.txt:fontcolor=#80D8FF:fontsize=50:borderw=6:bordercolor=black:x=(w-text_w)/2:y=800,"
+        f"drawtext=fontfile={font_ko}:textfile=es2.txt:fontcolor=#80D8FF:fontsize=50:borderw=6:bordercolor=black:x=(w-text_w)/2:y=865,"
+        f"drawtext=fontfile={font_ko}:textfile=pr1.txt:fontcolor=#CFD8DC:fontsize=42:borderw=5:bordercolor=black:x=(w-text_w)/2:y=950,"
+        f"drawtext=fontfile={font_ko}:textfile=pr2.txt:fontcolor=#CFD8DC:fontsize=42:borderw=5:bordercolor=black:x=(w-text_w)/2:y=1005,"
+        f"drawtext=fontfile={font_ko}:textfile=ko1.txt:fontcolor=#00E676:fontsize=48:borderw=6:bordercolor=black:x=(w-text_w)/2:y=1095,"
+        f"drawtext=fontfile={font_ko}:textfile=ko2.txt:fontcolor=#00E676:fontsize=48:borderw=6:bordercolor=black:x=(w-text_w)/2:y=1160"
     )
     subprocess.run(["ffmpeg", "-y", "-loop", "1", "-i", "final_bg.jpg", "-i", "full_audio.mp3", "-vf", vf, "-t", f"{total_dur}", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", "output.mp4"], check=True)
     print(f"스페인어 쇼츠 완료 ({total_dur:.1f}초): output.mp4", flush=True)
