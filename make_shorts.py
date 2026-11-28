@@ -6,18 +6,18 @@ def clean_str(val):
     return re.sub(r'[\r\n\t\x00-\x1f\x7f]', '', str(val)).strip()
 
 TITLE = clean_str(os.environ.get("SHORTS_TITLE", "하루 10초 스페인어 #Shorts"))
-HOOK = clean_str(os.environ.get("SHORTS_HOOK", "스페인 식당에서 물 달라고 할 때, 뭐라고 할까요?"))
+HOOK = clean_str(os.environ.get("SHORTS_HOOK", "스페인 식당에서 물 달라고 할 때 쓰는 이 말!"))
 WORD = clean_str(os.environ.get("SHORTS_WORD", "Agua, por favor"))
-PHONETIC = clean_str(os.environ.get("SHORTS_PHONETIC", "[ˈa.ɣwa poɾ faˈβoɾ] (아과, 뽀르 파보르)"))
+PHONETIC = clean_str(os.environ.get("SHORTS_PHONETIC", "a-gwa por fa-bor | 아과, 뽀르 파보르"))
 MEANING = clean_str(os.environ.get("SHORTS_MEANING", "물 좀 주세요"))
 EXAMPLE_ES = clean_str(os.environ.get("SHORTS_EXAMPLE_ES", "Un vaso de agua, por favor."))
-EXAMPLE_PRON = clean_str(os.environ.get("SHORTS_EXAMPLE_PRON", "운 바소 데 아과, 뽀르 파보르"))
+EXAMPLE_PRON = clean_str(os.environ.get("SHORTS_EXAMPLE_PRON", "운 바소 데 아과, 뽀르 파보르."))
 EXAMPLE_KO = clean_str(os.environ.get("SHORTS_EXAMPLE_KO", "물 한 잔만 주세요."))
 
-VOICE_ES = "es-ES-ElviraNeural"
+VOICE_ES = "es-ES-AlvaroNeural"
 VOICE_KO = "ko-KR-SunHiNeural"
 
-async def generate_tts(text, voice, raw_file, final_file, rate="+5%", end_pad=0.20):
+async def generate_tts(text, voice, raw_file, final_file, rate="+0%", end_pad=0.22):
     await edge_tts.Communicate(text, voice, rate=rate, volume="+12%").save(raw_file)
     af = f"silenceremove=start_periods=1:start_silence=0.05:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_silence=0.05:start_threshold=-45dB,areverse,apad=pad_dur={end_pad}"
     subprocess.run(["ffmpeg", "-y", "-i", raw_file, "-af", af, "-c:a", "libmp3lame", "-q:a", "2", final_file], check=True)
@@ -47,12 +47,12 @@ def prepare_bg(out_path="final_bg.jpg"):
 
 async def main():
     prepare_bg("final_bg.jpg")
-    await generate_tts(HOOK, VOICE_KO, "h_raw.mp3", "h.mp3", rate="+14%", end_pad=0.25)
-    await generate_tts(WORD, VOICE_ES, "w1_raw.mp3", "w1.mp3", rate="-5%", end_pad=0.25)
-    await generate_tts(WORD, VOICE_ES, "w2_raw.mp3", "w2.mp3", rate="+0%", end_pad=0.20)
-    await generate_tts(MEANING, VOICE_KO, "m_raw.mp3", "m.mp3", rate="+12%", end_pad=0.25)
-    await generate_tts(EXAMPLE_ES, VOICE_ES, "e1_raw.mp3", "e1.mp3", rate="+0%", end_pad=0.20)
-    await generate_tts(EXAMPLE_KO, VOICE_KO, "ek_raw.mp3", "ek.mp3", rate="+12%", end_pad=0.20)
+    await generate_tts(HOOK, VOICE_KO, "h_raw.mp3", "h.mp3", rate="+14%", end_pad=0.28)
+    await generate_tts(WORD, VOICE_ES, "w1_raw.mp3", "w1.mp3", rate="-15%", end_pad=0.30)
+    await generate_tts(WORD, VOICE_ES, "w2_raw.mp3", "w2.mp3", rate="+0%", end_pad=0.25)
+    await generate_tts(MEANING, VOICE_KO, "m_raw.mp3", "m.mp3", rate="+12%", end_pad=0.28)
+    await generate_tts(EXAMPLE_ES, VOICE_ES, "e1_raw.mp3", "e1.mp3", rate="-5%", end_pad=0.25)
+    await generate_tts(EXAMPLE_KO, VOICE_KO, "ek_raw.mp3", "ek.mp3", rate="+12%", end_pad=0.25)
     await generate_tts(EXAMPLE_ES, VOICE_ES, "e2_raw.mp3", "e2.mp3", rate="+5%", end_pad=0.35)
 
     with open("concat.txt", "w") as f:
@@ -63,6 +63,11 @@ async def main():
     total_dur = get_duration("full_audio.mp3")
     font_ko = "/usr/share/fonts/truetype/nanum/NanumGothicBold.ttf"
 
+    if "|" in PHONETIC:
+        alpha_pron, ko_pron = [p.strip() for p in PHONETIC.split("|", 1)]
+    else:
+        alpha_pron, ko_pron = PHONETIC, ""
+
     h1, h2 = wrap_2lines(HOOK, 16)
     es1, es2 = wrap_2lines(EXAMPLE_ES, 22)
     pr1, pr2 = wrap_2lines(EXAMPLE_PRON, 18)
@@ -70,23 +75,25 @@ async def main():
 
     for fn, txt in [
         ("h1.txt", h1), ("h2.txt", h2),
-        ("word.txt", WORD), ("phon.txt", PHONETIC), ("mean.txt", MEANING),
+        ("word.txt", WORD), ("apron.txt", alpha_pron), ("kpron.txt", f"[{ko_pron}]" if ko_pron else ""),
+        ("mean.txt", MEANING),
         ("es1.txt", es1), ("es2.txt", es2), ("pr1.txt", pr1), ("pr2.txt", pr2), ("ko1.txt", ko1), ("ko2.txt", ko2)
     ]:
         write_line(fn, txt)
 
     vf = (
-        f"drawtext=fontfile={font_ko}:textfile=h1.txt:fontcolor=#FF80AB:fontsize=54:borderw=6:bordercolor=black:x=(w-text_w)/2:y=190,"
-        f"drawtext=fontfile={font_ko}:textfile=h2.txt:fontcolor=#FF80AB:fontsize=54:borderw=6:bordercolor=black:x=(w-text_w)/2:y=260,"
-        f"drawtext=fontfile={font_ko}:textfile=word.txt:fontcolor=#FFD600:fontsize=82:borderw=8:bordercolor=black:x=(w-text_w)/2:y=390,"
-        f"drawtext=fontfile={font_ko}:textfile=phon.txt:fontcolor=#FFE082:fontsize=46:borderw=5:bordercolor=black:x=(w-text_w)/2:y=500,"
-        f"drawtext=fontfile={font_ko}:textfile=mean.txt:fontcolor=white:fontsize=60:borderw=7:bordercolor=black:x=(w-text_w)/2:y=595,"
-        f"drawtext=fontfile={font_ko}:textfile=es1.txt:fontcolor=#80D8FF:fontsize=50:borderw=6:bordercolor=black:x=(w-text_w)/2:y=770,"
-        f"drawtext=fontfile={font_ko}:textfile=es2.txt:fontcolor=#80D8FF:fontsize=50:borderw=6:bordercolor=black:x=(w-text_w)/2:y=835,"
-        f"drawtext=fontfile={font_ko}:textfile=pr1.txt:fontcolor=#CFD8DC:fontsize=42:borderw=5:bordercolor=black:x=(w-text_w)/2:y=925,"
-        f"drawtext=fontfile={font_ko}:textfile=pr2.txt:fontcolor=#CFD8DC:fontsize=42:borderw=5:bordercolor=black:x=(w-text_w)/2:y=980,"
-        f"drawtext=fontfile={font_ko}:textfile=ko1.txt:fontcolor=#00E676:fontsize=48:borderw=6:bordercolor=black:x=(w-text_w)/2:y=1075,"
-        f"drawtext=fontfile={font_ko}:textfile=ko2.txt:fontcolor=#00E676:fontsize=48:borderw=6:bordercolor=black:x=(w-text_w)/2:y=1140"
+        f"drawtext=fontfile={font_ko}:textfile=h1.txt:fontcolor=white:fontsize=56:borderw=6:bordercolor=black:x=(w-text_w)/2:y=190,"
+        f"drawtext=fontfile={font_ko}:textfile=h2.txt:fontcolor=white:fontsize=56:borderw=6:bordercolor=black:x=(w-text_w)/2:y=265,"
+        f"drawtext=fontfile={font_ko}:textfile=word.txt:fontcolor=#00E5FF:fontsize=88:borderw=8:bordercolor=black:x=(w-text_w)/2:y=390,"
+        f"drawtext=fontfile={font_ko}:textfile=apron.txt:fontcolor=#E0E0E0:fontsize=42:borderw=5:bordercolor=black:x=(w-text_w)/2:y=505,"
+        f"drawtext=fontfile={font_ko}:textfile=kpron.txt:fontcolor=#E0E0E0:fontsize=44:borderw=5:bordercolor=black:x=(w-text_w)/2:y=560,"
+        f"drawtext=fontfile={font_ko}:textfile=mean.txt:fontcolor=#FFD600:fontsize=62:borderw=7:bordercolor=black:x=(w-text_w)/2:y=640,"
+        f"drawtext=fontfile={font_ko}:textfile=es1.txt:fontcolor=white:fontsize=50:borderw=6:bordercolor=black:x=(w-text_w)/2:y=820,"
+        f"drawtext=fontfile={font_ko}:textfile=es2.txt:fontcolor=white:fontsize=50:borderw=6:bordercolor=black:x=(w-text_w)/2:y=885,"
+        f"drawtext=fontfile={font_ko}:textfile=pr1.txt:fontcolor=#40C4FF:fontsize=44:borderw=5:bordercolor=black:x=(w-text_w)/2:y=985,"
+        f"drawtext=fontfile={font_ko}:textfile=pr2.txt:fontcolor=#40C4FF:fontsize=44:borderw=5:bordercolor=black:x=(w-text_w)/2:y=1040,"
+        f"drawtext=fontfile={font_ko}:textfile=ko1.txt:fontcolor=#00E676:fontsize=48:borderw=6:bordercolor=black:x=(w-text_w)/2:y=1145,"
+        f"drawtext=fontfile={font_ko}:textfile=ko2.txt:fontcolor=#00E676:fontsize=48:borderw=6:bordercolor=black:x=(w-text_w)/2:y=1210"
     )
     subprocess.run(["ffmpeg", "-y", "-loop", "1", "-i", "final_bg.jpg", "-i", "full_audio.mp3", "-vf", vf, "-t", f"{total_dur}", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", "output.mp4"], check=True)
     print(f"스페인어 쇼츠 완료 ({total_dur:.1f}초): output.mp4", flush=True)
