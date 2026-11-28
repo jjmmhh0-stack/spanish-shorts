@@ -15,6 +15,7 @@ jobs:
       - name: Generate video
         env:
           SHORTS_TITLE: ${{ github.event.client_payload.title }}
+          SHORTS_HOOK: ${{ github.event.client_payload.hook }}
           SHORTS_WORD: ${{ github.event.client_payload.word }}
           SHORTS_PHONETIC: ${{ github.event.client_payload.phonetic }}
           SHORTS_WORD_KO: ${{ github.event.client_payload.word_ko }}
