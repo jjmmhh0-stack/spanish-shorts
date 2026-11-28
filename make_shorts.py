@@ -85,10 +85,12 @@ async def main():
             elif idx_p == 1:
                 ko_pron = part.strip()
 
-    h1, h2 = wrap_2lines(HOOK, 15)
-    es1, es2 = wrap_2lines(EXAMPLE_ES, 22)
-    pr1, pr2 = wrap_2lines(EXAMPLE_PRON, 18)
-    ko1, ko2 = wrap_2lines(EXAMPLE_KO, 16)
+    word_size = 72 if len(WORD) > 15 else 86
+
+    h1, h2 = wrap_2lines(HOOK, 14)
+    es1, es2 = wrap_2lines(EXAMPLE_ES, 20)
+    pr1, pr2 = wrap_2lines(EXAMPLE_PRON, 17)
+    ko1, ko2 = wrap_2lines(EXAMPLE_KO, 15)
 
     for fn, txt in [
         ("h1.txt", h1), ("h2.txt", h2),
@@ -99,18 +101,18 @@ async def main():
         write_line(fn, txt)
 
     vf = (
-        f"drawtext=fontfile={font_ko}:textfile=h1.txt:fontcolor=white:fontsize=56:borderw=6:bordercolor=black:x=(w-text_w)/2:y=190,"
-        f"drawtext=fontfile={font_ko}:textfile=h2.txt:fontcolor=white:fontsize=56:borderw=6:bordercolor=black:x=(w-text_w)/2:y=265,"
-        f"drawtext=fontfile={font_ko}:textfile=word.txt:fontcolor=#00E5FF:fontsize=76:borderw=8:bordercolor=black:x=(w-text_w)/2:y=395:enable='gte(t,{t1})',"
-        f"drawtext=fontfile={font_ko}:textfile=apron.txt:fontcolor=#E0E0E0:fontsize=42:borderw=5:bordercolor=black:x=(w-text_w)/2:y=505:enable='gte(t,{t1})',"
-        f"drawtext=fontfile={font_ko}:textfile=kpron.txt:fontcolor=#E0E0E0:fontsize=44:borderw=5:bordercolor=black:x=(w-text_w)/2:y=560:enable='gte(t,{t1})',"
-        f"drawtext=fontfile={font_ko}:textfile=mean.txt:fontcolor=#FFD600:fontsize=62:borderw=7:bordercolor=black:x=(w-text_w)/2:y=640:enable='gte(t,{t2})',"
-        f"drawtext=fontfile={font_ko}:textfile=es1.txt:fontcolor=white:fontsize=50:borderw=6:bordercolor=black:x=(w-text_w)/2:y=820:enable='gte(t,{t3})',"
-        f"drawtext=fontfile={font_ko}:textfile=es2.txt:fontcolor=white:fontsize=50:borderw=6:bordercolor=black:x=(w-text_w)/2:y=885:enable='gte(t,{t3})',"
-        f"drawtext=fontfile={font_ko}:textfile=pr1.txt:fontcolor=#40C4FF:fontsize=44:borderw=5:bordercolor=black:x=(w-text_w)/2:y=985:enable='gte(t,{t3})',"
-        f"drawtext=fontfile={font_ko}:textfile=pr2.txt:fontcolor=#40C4FF:fontsize=44:borderw=5:bordercolor=black:x=(w-text_w)/2:y=1040:enable='gte(t,{t3})',"
-        f"drawtext=fontfile={font_ko}:textfile=ko1.txt:fontcolor=#00E676:fontsize=48:borderw=6:bordercolor=black:x=(w-text_w)/2:y=1145:enable='gte(t,{t4})',"
-        f"drawtext=fontfile={font_ko}:textfile=ko2.txt:fontcolor=#00E676:fontsize=48:borderw=6:bordercolor=black:x=(w-text_w)/2:y=1210:enable='gte(t,{t4})'"
+        f"drawtext=fontfile={font_ko}:textfile=h1.txt:fontcolor=white:fontsize=62:borderw=7:bordercolor=black:x=(w-text_w)/2:y=175,"
+        f"drawtext=fontfile={font_ko}:textfile=h2.txt:fontcolor=white:fontsize=62:borderw=7:bordercolor=black:x=(w-text_w)/2:y=255,"
+        f"drawtext=fontfile={font_ko}:textfile=word.txt:fontcolor=#00E5FF:fontsize={word_size}:borderw=8:bordercolor=black:x=(w-text_w)/2:y=385:enable='gte(t,{t1})',"
+        f"drawtext=fontfile={font_ko}:textfile=apron.txt:fontcolor=#E0E0E0:fontsize=46:borderw=5:bordercolor=black:x=(w-text_w)/2:y=505:enable='gte(t,{t1})',"
+        f"drawtext=fontfile={font_ko}:textfile=kpron.txt:fontcolor=#E0E0E0:fontsize=48:borderw=5:bordercolor=black:x=(w-text_w)/2:y=565:enable='gte(t,{t1})',"
+        f"drawtext=fontfile={font_ko}:textfile=mean.txt:fontcolor=#FFD600:fontsize=68:borderw=7:bordercolor=black:x=(w-text_w)/2:y=650:enable='gte(t,{t2})',"
+        f"drawtext=fontfile={font_ko}:textfile=es1.txt:fontcolor=white:fontsize=56:borderw=6:bordercolor=black:x=(w-text_w)/2:y=830:enable='gte(t,{t3})',"
+        f"drawtext=fontfile={font_ko}:textfile=es2.txt:fontcolor=white:fontsize=56:borderw=6:bordercolor=black:x=(w-text_w)/2:y=900:enable='gte(t,{t3})',"
+        f"drawtext=fontfile={font_ko}:textfile=pr1.txt:fontcolor=#40C4FF:fontsize=48:borderw=5:bordercolor=black:x=(w-text_w)/2:y=1005:enable='gte(t,{t3})',"
+        f"drawtext=fontfile={font_ko}:textfile=pr2.txt:fontcolor=#40C4FF:fontsize=48:borderw=5:bordercolor=black:x=(w-text_w)/2:y=1065:enable='gte(t,{t3})',"
+        f"drawtext=fontfile={font_ko}:textfile=ko1.txt:fontcolor=#00E676:fontsize=54:borderw=6:bordercolor=black:x=(w-text_w)/2:y=1175:enable='gte(t,{t4})',"
+        f"drawtext=fontfile={font_ko}:textfile=ko2.txt:fontcolor=#00E676:fontsize=54:borderw=6:bordercolor=black:x=(w-text_w)/2:y=1245:enable='gte(t,{t4})'"
     )
     subprocess.run(["ffmpeg", "-y", "-loop", "1", "-i", "final_bg.jpg", "-i", "full_audio.mp3", "-vf", vf, "-t", f"{total_dur}", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", "output.mp4"], check=True)
     print(f"스페인어 쇼츠 완료 ({total_dur:.1f}초): output.mp4", flush=True)
