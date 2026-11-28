@@ -86,6 +86,7 @@ async def main():
                 ko_pron = part.strip()
 
     word_size = 72 if len(WORD) > 15 else 86
+    mean_size = 46 if len(MEANING) > 14 else (56 if len(MEANING) > 10 else 68)
 
     h1, h2 = wrap_2lines(HOOK, 14)
     es1, es2 = wrap_2lines(EXAMPLE_ES, 20)
@@ -106,7 +107,7 @@ async def main():
         f"drawtext=fontfile={font_ko}:textfile=word.txt:fontcolor=#00E5FF:fontsize={word_size}:borderw=8:bordercolor=black:x=(w-text_w)/2:y=385:enable='gte(t,{t1})',"
         f"drawtext=fontfile={font_ko}:textfile=apron.txt:fontcolor=#E0E0E0:fontsize=46:borderw=5:bordercolor=black:x=(w-text_w)/2:y=505:enable='gte(t,{t1})',"
         f"drawtext=fontfile={font_ko}:textfile=kpron.txt:fontcolor=#E0E0E0:fontsize=48:borderw=5:bordercolor=black:x=(w-text_w)/2:y=565:enable='gte(t,{t1})',"
-        f"drawtext=fontfile={font_ko}:textfile=mean.txt:fontcolor=#FFD600:fontsize=68:borderw=7:bordercolor=black:x=(w-text_w)/2:y=650:enable='gte(t,{t2})',"
+        f"drawtext=fontfile={font_ko}:textfile=mean.txt:fontcolor=#FFD600:fontsize={mean_size}:borderw=7:bordercolor=black:x=(w-text_w)/2:y=650:enable='gte(t,{t2})',"
         f"drawtext=fontfile={font_ko}:textfile=es1.txt:fontcolor=white:fontsize=56:borderw=6:bordercolor=black:x=(w-text_w)/2:y=830:enable='gte(t,{t3})',"
         f"drawtext=fontfile={font_ko}:textfile=es2.txt:fontcolor=white:fontsize=56:borderw=6:bordercolor=black:x=(w-text_w)/2:y=900:enable='gte(t,{t3})',"
         f"drawtext=fontfile={font_ko}:textfile=pr1.txt:fontcolor=#40C4FF:fontsize=48:borderw=5:bordercolor=black:x=(w-text_w)/2:y=1005:enable='gte(t,{t3})',"
