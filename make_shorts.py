@@ -6,11 +6,13 @@ def clean_str(val):
     return re.sub(r'[\r\n\t\x00-\x1f\x7f]', '', str(val)).strip()
 
 TITLE = clean_str(os.environ.get("SHORTS_TITLE", "하루 10초 스페인어 #Shorts"))
-WORD = clean_str(os.environ.get("SHORTS_WORD", "Vale"))
-PHONETIC = clean_str(os.environ.get("SHORTS_PHONETIC", "[발레]"))
-MEANING = clean_str(os.environ.get("SHORTS_MEANING", "알겠어, 좋아"))
-EXAMPLE_ES = clean_str(os.environ.get("SHORTS_EXAMPLE_ES", "Vale, nos vemos mañana a las diez."))
-EXAMPLE_KO = clean_str(os.environ.get("SHORTS_EXAMPLE_KO", "알겠어, 내일 10시에 보자."))
+WORD = clean_str(os.environ.get("SHORTS_WORD", "Gracias"))
+PHONETIC = clean_str(os.environ.get("SHORTS_PHONETIC", "[ˈɡɾa.θjas]"))
+WORD_KO = clean_str(os.environ.get("SHORTS_WORD_KO", "그라시아스"))
+MEANING = clean_str(os.environ.get("SHORTS_MEANING", "감사합니다, 고마워요"))
+EXAMPLE_ES = clean_str(os.environ.get("SHORTS_EXAMPLE_ES", "Muchas gracias por tu ayuda hoy."))
+EXAMPLE_PRON = clean_str(os.environ.get("SHORTS_EXAMPLE_PRON", "무차스 그라시아스 뽀르 뚜 아유다 오이"))
+EXAMPLE_KO = clean_str(os.environ.get("SHORTS_EXAMPLE_KO", "오늘 도와줘서 정말 고마워요."))
 
 VOICE_ES = "es-ES-ElviraNeural"
 VOICE_KO = "ko-KR-SunHiNeural"
@@ -61,19 +63,26 @@ async def main():
     font_ko = "/usr/share/fonts/truetype/nanum/NanumGothicBold.ttf"
 
     es1, es2 = wrap_2lines(EXAMPLE_ES, 22)
+    pr1, pr2 = wrap_2lines(EXAMPLE_PRON, 18)
     ko1, ko2 = wrap_2lines(EXAMPLE_KO, 16)
 
-    for fn, txt in [("word.txt", WORD), ("phon.txt", PHONETIC), ("mean.txt", MEANING), ("es1.txt", es1), ("es2.txt", es2), ("ko1.txt", ko1), ("ko2.txt", ko2)]:
+    for fn, txt in [
+        ("word.txt", WORD), ("phon.txt", PHONETIC), ("wko.txt", WORD_KO), ("mean.txt", MEANING),
+        ("es1.txt", es1), ("es2.txt", es2), ("pr1.txt", pr1), ("pr2.txt", pr2), ("ko1.txt", ko1), ("ko2.txt", ko2)
+    ]:
         write_line(fn, txt)
 
     vf = (
-        f"drawtext=fontfile={font_ko}:textfile=word.txt:fontcolor=#FFD600:fontsize=88:borderw=8:bordercolor=black:x=(w-text_w)/2:y=380,"
-        f"drawtext=fontfile={font_ko}:textfile=phon.txt:fontcolor=#B0BEC5:fontsize=50:borderw=5:bordercolor=black:x=(w-text_w)/2:y=500,"
-        f"drawtext=fontfile={font_ko}:textfile=mean.txt:fontcolor=white:fontsize=64:borderw=7:bordercolor=black:x=(w-text_w)/2:y=630,"
-        f"drawtext=fontfile={font_ko}:textfile=es1.txt:fontcolor=#80D8FF:fontsize=54:borderw=6:bordercolor=black:x=(w-text_w)/2:y=860,"
-        f"drawtext=fontfile={font_ko}:textfile=es2.txt:fontcolor=#80D8FF:fontsize=54:borderw=6:bordercolor=black:x=(w-text_w)/2:y=935,"
-        f"drawtext=fontfile={font_ko}:textfile=ko1.txt:fontcolor=#00E676:fontsize=52:borderw=6:bordercolor=black:x=(w-text_w)/2:y=1060,"
-        f"drawtext=fontfile={font_ko}:textfile=ko2.txt:fontcolor=#00E676:fontsize=52:borderw=6:bordercolor=black:x=(w-text_w)/2:y=1135"
+        f"drawtext=fontfile={font_ko}:textfile=word.txt:fontcolor=#FFD600:fontsize=84:borderw=8:bordercolor=black:x=(w-text_w)/2:y=290,"
+        f"drawtext=fontfile={font_ko}:textfile=phon.txt:fontcolor=#B0BEC5:fontsize=46:borderw=5:bordercolor=black:x=(w-text_w)/2:y=395,"
+        f"drawtext=fontfile={font_ko}:textfile=wko.txt:fontcolor=#FFE082:fontsize=54:borderw=6:bordercolor=black:x=(w-text_w)/2:y=465,"
+        f"drawtext=fontfile={font_ko}:textfile=mean.txt:fontcolor=white:fontsize=60:borderw=7:bordercolor=black:x=(w-text_w)/2:y=565,"
+        f"drawtext=fontfile={font_ko}:textfile=es1.txt:fontcolor=#80D8FF:fontsize=52:borderw=6:bordercolor=black:x=(w-text_w)/2:y=760,"
+        f"drawtext=fontfile={font_ko}:textfile=es2.txt:fontcolor=#80D8FF:fontsize=52:borderw=6:bordercolor=black:x=(w-text_w)/2:y=830,"
+        f"drawtext=fontfile={font_ko}:textfile=pr1.txt:fontcolor=#CFD8DC:fontsize=44:borderw=5:bordercolor=black:x=(w-text_w)/2:y=925,"
+        f"drawtext=fontfile={font_ko}:textfile=pr2.txt:fontcolor=#CFD8DC:fontsize=44:borderw=5:bordercolor=black:x=(w-text_w)/2:y=985,"
+        f"drawtext=fontfile={font_ko}:textfile=ko1.txt:fontcolor=#00E676:fontsize=50:borderw=6:bordercolor=black:x=(w-text_w)/2:y=1085,"
+        f"drawtext=fontfile={font_ko}:textfile=ko2.txt:fontcolor=#00E676:fontsize=50:borderw=6:bordercolor=black:x=(w-text_w)/2:y=1155"
     )
     subprocess.run(["ffmpeg", "-y", "-loop", "1", "-i", "final_bg.jpg", "-i", "full_audio.mp3", "-vf", vf, "-t", f"{total_dur}", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", "output.mp4"], check=True)
     print(f"스페인어 쇼츠 완료 ({total_dur:.1f}초): output.mp4", flush=True)
