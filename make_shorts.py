@@ -8,8 +8,7 @@ def clean_str(val):
 TITLE = clean_str(os.environ.get("SHORTS_TITLE", "하루 10초 스페인어 #Shorts"))
 HOOK = clean_str(os.environ.get("SHORTS_HOOK", "스페인 식당에서 물 달라고 할 때, 뭐라고 할까요?"))
 WORD = clean_str(os.environ.get("SHORTS_WORD", "Agua, por favor"))
-PHONETIC = clean_str(os.environ.get("SHORTS_PHONETIC", "[ˈa.ɣwa poɾ faˈβoɾ]"))
-WORD_KO = clean_str(os.environ.get("SHORTS_WORD_KO", "아과, 뽀르 파보르"))
+PHONETIC = clean_str(os.environ.get("SHORTS_PHONETIC", "[ˈa.ɣwa poɾ faˈβoɾ] (아과, 뽀르 파보르)"))
 MEANING = clean_str(os.environ.get("SHORTS_MEANING", "물 좀 주세요"))
 EXAMPLE_ES = clean_str(os.environ.get("SHORTS_EXAMPLE_ES", "Un vaso de agua, por favor."))
 EXAMPLE_PRON = clean_str(os.environ.get("SHORTS_EXAMPLE_PRON", "운 바소 데 아과, 뽀르 파보르"))
@@ -71,24 +70,23 @@ async def main():
 
     for fn, txt in [
         ("h1.txt", h1), ("h2.txt", h2),
-        ("word.txt", WORD), ("phon.txt", PHONETIC), ("wko.txt", WORD_KO), ("mean.txt", MEANING),
+        ("word.txt", WORD), ("phon.txt", PHONETIC), ("mean.txt", MEANING),
         ("es1.txt", es1), ("es2.txt", es2), ("pr1.txt", pr1), ("pr2.txt", pr2), ("ko1.txt", ko1), ("ko2.txt", ko2)
     ]:
         write_line(fn, txt)
 
     vf = (
-        f"drawtext=fontfile={font_ko}:textfile=h1.txt:fontcolor=#FF80AB:fontsize=54:borderw=6:bordercolor=black:x=(w-text_w)/2:y=180,"
-        f"drawtext=fontfile={font_ko}:textfile=h2.txt:fontcolor=#FF80AB:fontsize=54:borderw=6:bordercolor=black:x=(w-text_w)/2:y=250,"
-        f"drawtext=fontfile={font_ko}:textfile=word.txt:fontcolor=#FFD600:fontsize=82:borderw=8:bordercolor=black:x=(w-text_w)/2:y=375,"
-        f"drawtext=fontfile={font_ko}:textfile=phon.txt:fontcolor=#B0BEC5:fontsize=44:borderw=5:bordercolor=black:x=(w-text_w)/2:y=480,"
-        f"drawtext=fontfile={font_ko}:textfile=wko.txt:fontcolor=#FFE082:fontsize=52:borderw=6:bordercolor=black:x=(w-text_w)/2:y=545,"
-        f"drawtext=fontfile={font_ko}:textfile=mean.txt:fontcolor=white:fontsize=58:borderw=7:bordercolor=black:x=(w-text_w)/2:y=635,"
-        f"drawtext=fontfile={font_ko}:textfile=es1.txt:fontcolor=#80D8FF:fontsize=50:borderw=6:bordercolor=black:x=(w-text_w)/2:y=800,"
-        f"drawtext=fontfile={font_ko}:textfile=es2.txt:fontcolor=#80D8FF:fontsize=50:borderw=6:bordercolor=black:x=(w-text_w)/2:y=865,"
-        f"drawtext=fontfile={font_ko}:textfile=pr1.txt:fontcolor=#CFD8DC:fontsize=42:borderw=5:bordercolor=black:x=(w-text_w)/2:y=950,"
-        f"drawtext=fontfile={font_ko}:textfile=pr2.txt:fontcolor=#CFD8DC:fontsize=42:borderw=5:bordercolor=black:x=(w-text_w)/2:y=1005,"
-        f"drawtext=fontfile={font_ko}:textfile=ko1.txt:fontcolor=#00E676:fontsize=48:borderw=6:bordercolor=black:x=(w-text_w)/2:y=1095,"
-        f"drawtext=fontfile={font_ko}:textfile=ko2.txt:fontcolor=#00E676:fontsize=48:borderw=6:bordercolor=black:x=(w-text_w)/2:y=1160"
+        f"drawtext=fontfile={font_ko}:textfile=h1.txt:fontcolor=#FF80AB:fontsize=54:borderw=6:bordercolor=black:x=(w-text_w)/2:y=190,"
+        f"drawtext=fontfile={font_ko}:textfile=h2.txt:fontcolor=#FF80AB:fontsize=54:borderw=6:bordercolor=black:x=(w-text_w)/2:y=260,"
+        f"drawtext=fontfile={font_ko}:textfile=word.txt:fontcolor=#FFD600:fontsize=82:borderw=8:bordercolor=black:x=(w-text_w)/2:y=390,"
+        f"drawtext=fontfile={font_ko}:textfile=phon.txt:fontcolor=#FFE082:fontsize=46:borderw=5:bordercolor=black:x=(w-text_w)/2:y=500,"
+        f"drawtext=fontfile={font_ko}:textfile=mean.txt:fontcolor=white:fontsize=60:borderw=7:bordercolor=black:x=(w-text_w)/2:y=595,"
+        f"drawtext=fontfile={font_ko}:textfile=es1.txt:fontcolor=#80D8FF:fontsize=50:borderw=6:bordercolor=black:x=(w-text_w)/2:y=770,"
+        f"drawtext=fontfile={font_ko}:textfile=es2.txt:fontcolor=#80D8FF:fontsize=50:borderw=6:bordercolor=black:x=(w-text_w)/2:y=835,"
+        f"drawtext=fontfile={font_ko}:textfile=pr1.txt:fontcolor=#CFD8DC:fontsize=42:borderw=5:bordercolor=black:x=(w-text_w)/2:y=925,"
+        f"drawtext=fontfile={font_ko}:textfile=pr2.txt:fontcolor=#CFD8DC:fontsize=42:borderw=5:bordercolor=black:x=(w-text_w)/2:y=980,"
+        f"drawtext=fontfile={font_ko}:textfile=ko1.txt:fontcolor=#00E676:fontsize=48:borderw=6:bordercolor=black:x=(w-text_w)/2:y=1075,"
+        f"drawtext=fontfile={font_ko}:textfile=ko2.txt:fontcolor=#00E676:fontsize=48:borderw=6:bordercolor=black:x=(w-text_w)/2:y=1140"
     )
     subprocess.run(["ffmpeg", "-y", "-loop", "1", "-i", "final_bg.jpg", "-i", "full_audio.mp3", "-vf", vf, "-t", f"{total_dur}", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", "output.mp4"], check=True)
     print(f"스페인어 쇼츠 완료 ({total_dur:.1f}초): output.mp4", flush=True)
