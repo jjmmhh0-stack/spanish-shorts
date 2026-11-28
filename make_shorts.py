@@ -5,19 +5,19 @@ import edge_tts
 def clean_str(val):
     return re.sub(r'[\r\n\t\x00-\x1f\x7f]', '', str(val)).strip()
 
-TITLE = clean_str(os.environ.get("SHORTS_TITLE", "하루 10초 스페인어 #Shorts"))
-HOOK = clean_str(os.environ.get("SHORTS_HOOK", "스페인 식당에서 물 달라고 할 때 쓰는 이 말!"))
-WORD = clean_str(os.environ.get("SHORTS_WORD", "Agua, por favor"))
-PHONETIC = clean_str(os.environ.get("SHORTS_PHONETIC", "a-gwa por fa-bor | 아과, 뽀르 파보르"))
-MEANING = clean_str(os.environ.get("SHORTS_MEANING", "물 좀 주세요"))
-EXAMPLE_ES = clean_str(os.environ.get("SHORTS_EXAMPLE_ES", "Un vaso de agua, por favor."))
-EXAMPLE_PRON = clean_str(os.environ.get("SHORTS_EXAMPLE_PRON", "운 바소 데 아과, 뽀르 파보르."))
-EXAMPLE_KO = clean_str(os.environ.get("SHORTS_EXAMPLE_KO", "물 한 잔만 주세요."))
+TITLE = clean_str(os.environ.get("SHORTS_TITLE", "라 궨따 (계산서) - 10초 스페인어 #Shorts #스페인어공부"))
+HOOK = clean_str(os.environ.get("SHORTS_HOOK", "스페인 식당에서 계산할 때 쓰는 이 말!"))
+WORD = clean_str(os.environ.get("SHORTS_WORD", "La cuenta"))
+PHONETIC = clean_str(os.environ.get("SHORTS_PHONETIC", "la kwen-ta | 라 궨따"))
+MEANING = clean_str(os.environ.get("SHORTS_MEANING", "계산서"))
+EXAMPLE_ES = clean_str(os.environ.get("SHORTS_EXAMPLE_ES", "La cuenta, por favor."))
+EXAMPLE_PRON = clean_str(os.environ.get("SHORTS_EXAMPLE_PRON", "라 궨따, 뽀르 파보르."))
+EXAMPLE_KO = clean_str(os.environ.get("SHORTS_EXAMPLE_KO", "계산서 좀 주세요."))
 
 VOICE_ES = "es-ES-AlvaroNeural"
 VOICE_KO = "ko-KR-SunHiNeural"
 
-async def generate_tts(text, voice, raw_file, final_file, rate="+0%", end_pad=0.22):
+async def generate_tts(text, voice, raw_file, final_file, rate="+0%", end_pad=0.20):
     await edge_tts.Communicate(text, voice, rate=rate, volume="+12%").save(raw_file)
     af = f"silenceremove=start_periods=1:start_silence=0.05:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_silence=0.05:start_threshold=-45dB,areverse,apad=pad_dur={end_pad}"
     subprocess.run(["ffmpeg", "-y", "-i", raw_file, "-af", af, "-c:a", "libmp3lame", "-q:a", "2", final_file], check=True)
@@ -47,16 +47,15 @@ def prepare_bg(out_path="final_bg.jpg"):
 
 async def main():
     prepare_bg("final_bg.jpg")
-    await generate_tts(HOOK, VOICE_KO, "h_raw.mp3", "h.mp3", rate="+14%", end_pad=0.28)
-    await generate_tts(WORD, VOICE_ES, "w1_raw.mp3", "w1.mp3", rate="-15%", end_pad=0.30)
-    await generate_tts(WORD, VOICE_ES, "w2_raw.mp3", "w2.mp3", rate="+0%", end_pad=0.25)
-    await generate_tts(MEANING, VOICE_KO, "m_raw.mp3", "m.mp3", rate="+12%", end_pad=0.28)
-    await generate_tts(EXAMPLE_ES, VOICE_ES, "e1_raw.mp3", "e1.mp3", rate="-5%", end_pad=0.25)
-    await generate_tts(EXAMPLE_KO, VOICE_KO, "ek_raw.mp3", "ek.mp3", rate="+12%", end_pad=0.25)
-    await generate_tts(EXAMPLE_ES, VOICE_ES, "e2_raw.mp3", "e2.mp3", rate="+5%", end_pad=0.35)
+    await generate_tts(HOOK, VOICE_KO, "h_raw.mp3", "h.mp3", rate="+15%", end_pad=0.22)
+    await generate_tts(WORD, VOICE_ES, "w1_raw.mp3", "w1.mp3", rate="-5%", end_pad=0.22)
+    await generate_tts(MEANING, VOICE_KO, "m_raw.mp3", "m.mp3", rate="+14%", end_pad=0.22)
+    await generate_tts("문장 예시입니다.", VOICE_KO, "intro_raw.mp3", "intro.mp3", rate="+15%", end_pad=0.18)
+    await generate_tts(EXAMPLE_ES, VOICE_ES, "e1_raw.mp3", "e1.mp3", rate="+0%", end_pad=0.20)
+    await generate_tts(EXAMPLE_KO, VOICE_KO, "ek_raw.mp3", "ek.mp3", rate="+14%", end_pad=0.30)
 
     with open("concat.txt", "w") as f:
-        f.write("file 'h.mp3'\nfile 'w1.mp3'\nfile 'w2.mp3'\nfile 'm.mp3'\nfile 'e1.mp3'\nfile 'ek.mp3'\nfile 'e2.mp3'\n")
+        f.write("file 'h.mp3'\nfile 'w1.mp3'\nfile 'm.mp3'\nfile 'intro.mp3'\nfile 'e1.mp3'\nfile 'ek.mp3'\n")
     subprocess.run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", "concat.txt", "-c", "copy", "raw_audio.mp3"], check=True)
     subprocess.run(["ffmpeg", "-y", "-i", "raw_audio.mp3", "-filter:a", "loudnorm=I=-15:TP=-1.5:LRA=11", "full_audio.mp3"], check=True)
 
@@ -68,7 +67,7 @@ async def main():
     else:
         alpha_pron, ko_pron = PHONETIC, ""
 
-    h1, h2 = wrap_2lines(HOOK, 16)
+    h1, h2 = wrap_2lines(HOOK, 15)
     es1, es2 = wrap_2lines(EXAMPLE_ES, 22)
     pr1, pr2 = wrap_2lines(EXAMPLE_PRON, 18)
     ko1, ko2 = wrap_2lines(EXAMPLE_KO, 16)
